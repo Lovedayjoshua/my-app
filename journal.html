@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forex Journal</title>
+  <style>
+    body { font-family: Arial; background: #0e1a2b; color: #fff; text-align: center; padding: 20px; }
+    textarea { width: 90%; height: 200px; border-radius: 10px; padding: 10px; border: none; margin: 15px 0; }
+    button { background: #008CBA; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #007B9E; }
+    a { color: #00ffff; text-decoration: none; display: block; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Forex Journal</h2>
+  <textarea id="entry" placeholder="Write your trading notes here..."></textarea><br>
+  <button id="saveBtn">Save Entry</button>
+  <a href="index.html">← Back to Dashboard</a>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9Bik1T4YuP25tWsQWyOw33gq8DT326k4",
+      authDomain: "aforextools.firebaseapp.com",
+      projectId: "aforextools",
+      storageBucket: "aforextools.firebasestorage.app",
+      messagingSenderId: "478001681183",
+      appId: "1:478001681183:web:74d1a10e00cc5d0fc0d62a"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      const entry = document.getElementById("entry").value;
+      if (!user) return alert("Please login first!");
+      if (!entry) return alert("Journal is empty!");
+      await db.collection("journals").add({
+        uid: user.uid,
+        text: entry,
+        timestamp: new Date()
+      });
+      alert("Journal saved!");
+      document.getElementById("entry").value = "";
+    });
+  </script>
+</body>
+</html>
